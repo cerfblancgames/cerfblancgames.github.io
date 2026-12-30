@@ -1,0 +1,82 @@
+/* Le Cerf Blanc : l'accueil et les pages des jeux. Aucune ressource extérieure.
+   De l'arrière vers l'avant : le mur blanc, le personnage, la soie, le logo, les textes. */
+@font-face{font-family:"Marcellus";src:url(polices/Marcellus-Regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Alegreya Sans";font-weight:400;src:url(polices/AlegreyaSans-Regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Alegreya Sans";font-weight:500;src:url(polices/AlegreyaSans-Medium.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box}
+html{color-scheme:light;background:#fff;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{margin:0}
+.scene{--h:1vh;--W:min(50vw,calc(var(--h)*80));
+ position:relative;height:calc(var(--h)*100);min-height:360px;overflow:hidden;color:#000;font:400 18px/1.4 "Alegreya Sans","Gill Sans",sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+ background:radial-gradient(ellipse 72vh 72vh at 72.5% 46%,#fff 15%,#e9edf2 140%)}
+@supports(height:1svh){.scene{--h:1svh}}
+.scene :is(h1,h2,p){margin:0;font-weight:400}
+.scene a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.26em}
+.scene a:hover{text-decoration-thickness:3px}
+.scene :focus-visible{outline:3px solid #a8741b;outline-offset:6px}
+.scene :is(h1,h2):focus{outline:none}
+.scene ::selection{background:#e3ae52;color:#000}
+
+/* les personnages, accrochés au mur */
+.perso{position:absolute;visibility:hidden;left:72.5%;top:50%;height:calc(var(--h)*76*var(--e));aspect-ratio:var(--w)/var(--b);transform:translate(-50%,-50%)}
+.p-e{--w:1152;--b:1664;--e:1}
+.perso .ombre{position:absolute;left:-15%;top:-15%;width:130%;height:130%;pointer-events:none}
+.perso svg{position:relative;display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 100%}
+.perso.saute svg{animation:saute .7s cubic-bezier(.3,.6,.3,1)}
+.scene[data-scene=enigmate] .p-e,.perso.la{visibility:visible}
+.scene[data-gl] .perso:not(.la){visibility:hidden}
+.et{fill:#fff;opacity:0;animation:scintille 3s ease-in-out infinite alternate}.et:nth-child(3n){animation-delay:-1.1s}.et:nth-child(3n+1){animation-delay:-2.3s}
+
+/* la soie : dessinée par soie.js ; .fond la remplace tant qu'elle n'est pas prête, ou sans carte graphique */
+.soie,.fond{position:absolute;left:0;top:0;height:100%;pointer-events:none}
+.soie{width:100%;visibility:hidden}.scene[data-gl] .soie{visibility:visible}
+.fond{width:44.5%;background:#eef1f5 url(images/soie.webp) 0 0/cover;box-shadow:0 0 calc(var(--h)*7) rgba(60,85,125,.28);transition:width 1.4s cubic-bezier(.6,0,.2,1),height 1.4s cubic-bezier(.6,0,.2,1)}
+.scene[data-scene=accueil] .fond{width:100%}
+.scene[data-gl] .fond,.arrive .fond{visibility:hidden}
+
+.logo{position:absolute;left:calc(50% - var(--W)/2);top:calc(var(--h)*44.5 - var(--W)*.383);width:var(--W);opacity:0;visibility:hidden}
+.logo svg{display:block;width:100%;height:auto}
+.scene[data-scene=accueil] .logo{opacity:1;visibility:visible;transition:opacity .3s}
+.scene[data-mouv] .logo,.arrive .logo{opacity:0!important;transition:none!important}
+
+/* les textes */
+.vue{opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+.scene[data-scene=accueil] .d-a,.scene[data-scene=enigmate] .d-e,.scene:not([data-scene=accueil]) .d-m{opacity:1;visibility:visible;transition:opacity .5s .7s,visibility 0s}
+.retour{position:absolute;left:5vw;top:calc(var(--h)*4.6)}
+.retour img{display:block;width:clamp(92px,8vw,140px);height:auto}
+.monde{position:absolute;left:5vw;top:50%;transform:translateY(-50%)}
+.monde :is(h1,h2){font:400 min(6vw,calc(var(--h)*11))/1.08 "Marcellus",Georgia,serif;white-space:nowrap}
+.monde :is(h1,h2) span{display:block}.monde .suite{font-size:.52em;margin-top:.1em}
+.monde .etat,.monde .boutiques{margin-top:14px}
+.liens{display:flex;flex-wrap:wrap;gap:0 26px;margin-top:4px!important}.liens a{padding-block:4px}
+.boutiques{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.boutiques a{display:block;padding:12px 22px 13px;background:#000;color:#fff;font-weight:500;font-size:20px;line-height:1.2;text-decoration:none}
+.boutiques a:hover{background:#a8741b}
+.jeux{position:absolute;left:5vw;bottom:calc(var(--h)*3.4);display:flex;gap:36px;font:400 clamp(19px,1.7vw,28px)/1.2 "Marcellus",Georgia,serif;white-space:nowrap}
+.scene .jeux a{padding:10px 0;text-decoration:none;border-bottom:1px solid transparent;transition:border-color .2s}
+.jeux a:is(:hover,[aria-current]){border-color:currentColor}
+/* un seul jeu : son lien se voit mieux sur l'accueil, et disparaît sur sa propre page où il répéterait le titre */
+.scene .jeux.seul{font-size:clamp(28px,2.4vw,42px);transition:opacity .5s .7s,visibility 0s}.scene .jeux.seul a{padding:4px 0 6px;border-color:#a8741b;border-bottom-width:2px}.scene .jeux.seul a:hover{border-color:#000}
+.scene:not([data-scene=accueil]) .jeux.seul{opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+.pied{position:absolute;right:5vw;bottom:calc(var(--h)*3.4 + 6px);display:flex;gap:26px}.pied :is(a,span){padding-block:8px}
+
+@keyframes saute{0%,100%{transform:none}22%{transform:scale(1.03,.95)}50%{transform:translateY(-4%) scale(.985,1.02)}78%{transform:scale(1.012,.985)}}
+@keyframes scintille{0%,45%{opacity:0}to{opacity:.6}}
+
+/* téléphone tenu debout : la soie se rassemble en haut, le personnage est dessous */
+@media(max-aspect-ratio:1/1){
+ .scene{min-height:480px;--W:calc(100vw - 48px);--soie:calc(var(--h)*3.2 + 262px);--haut:calc(var(--soie) + 34px);--place:calc(var(--h)*100 - 72px - var(--haut));background:radial-gradient(ellipse 60vh 60vh at 50% 62%,#fff 15%,#e9edf2 150%)}
+ .logo{left:24px;top:calc(var(--h)*36 - var(--W)*.383)}
+ .fond{width:100%;height:var(--soie)}.scene[data-scene=accueil] .fond{height:100%}
+ .perso{--H:calc(min(var(--h)*46,84vw*var(--b)/var(--w),var(--place))*var(--e));left:50%;top:max(var(--haut),min(calc(var(--h)*100 - 72px - var(--H)),calc(var(--h)*60 - var(--H)/2)));height:var(--H);transform:translateX(-50%)}
+ .retour{left:24px;top:calc(var(--h)*3.2)}.retour img{width:88px}
+ .monde{left:24px;right:24px;top:calc(var(--h)*3.2 + 88px);transform:none}
+ .monde :is(h1,h2){font-size:min(13.4vw,calc(var(--h)*8))}
+ .monde .boutiques{margin-top:12px;gap:8px 10px}.boutiques a{padding:7px 16px 8px;font-size:18px}
+ .jeux{left:24px;right:24px;bottom:14px;justify-content:space-between;gap:6px;font-size:min(20px,5vw)}
+ .scene .jeux.seul{font-size:30px}
+ .pied{left:24px;right:24px;bottom:78px;flex-wrap:wrap;gap:0 26px}.pied :is(a,span){padding-block:5px}
+}
+@media(prefers-reduced-motion:reduce){.scene,.scene *,.scene ::before,.scene ::after{animation:none!important;transition:none!important}}
+/* téléphone couché : pas la place pour tout, la mention reste sur les autres pages */
+@media(max-width:960px) and (min-aspect-ratio:1/1){.pied span{display:none}.pied{gap:16px}.jeux{gap:20px}}

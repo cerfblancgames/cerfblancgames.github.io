@@ -1,0 +1,6 @@
+_to_delete/
+.DS_Store
+__pycache__/
+Claude outputs/
+GUIDE.md
+_reserve/
